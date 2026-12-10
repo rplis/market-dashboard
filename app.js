@@ -2,6 +2,7 @@ const TILES = [
   { id: "btc", label: "BTC", kind: "crypto", coinId: "bitcoin" },
   { id: "wld", label: "WLD", kind: "crypto", coinId: "worldcoin-wld" },
   { id: "nvda", label: "NVDA", kind: "stock", symbol: "NVDA" },
+  { id: "ant", label: "ANT", kind: "stock", symbol: "ANT" },
 ];
 
 const REFRESH_MS = 60_000;
