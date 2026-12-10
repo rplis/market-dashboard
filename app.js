@@ -87,6 +87,10 @@ function changeClass(value) {
   return value > 0 ? "up" : "down";
 }
 
+function changeNote(tile) {
+  return tile.kind === "crypto" ? "24h" : "dzień";
+}
+
 function renderTiles() {
   els.tiles.innerHTML = TILES.map((tile) => {
     const data = state[tile.id];
@@ -96,7 +100,10 @@ function renderTiles() {
         <div class="tile-label">${tile.label}</div>
         <div class="tile-price">${formatPrice(data.price)}</div>
         <div class="tile-meta">
-          <div class="tile-change ${changeClass(data.changePct)}">${formatChange(data.changePct)}</div>
+          <div class="tile-change ${changeClass(data.changePct)}">
+            ${formatChange(data.changePct)}
+            <span class="tile-change-note">${changeNote(tile)}</span>
+          </div>
           <div class="tile-time">${formatTime(data.updatedAt)}</div>
         </div>
       </article>

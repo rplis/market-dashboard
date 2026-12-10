@@ -216,6 +216,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.tile-change-note {
+  margin-left: 0.35em;
+  color: var(--muted);
+  font-size: 0.55em;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
 .tile-change.up {
   color: var(--up);
 }
