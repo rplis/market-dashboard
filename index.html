@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Markets" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Market Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23e8eef6' font-family='system-ui'%3E$%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f14'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-size='72' fill='%23e8eef6' font-family='system-ui'%3E$%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Markets</h1>
+      <p class="subtitle">USD · odświeżanie co 60 s</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="refresh-btn" class="btn" aria-label="Odśwież teraz">Odśwież</button>
+      <button type="button" id="key-toggle-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="key-panel">
+        Finnhub
+      </button>
+    </div>
+  </header>
+
+  <section id="key-panel" class="key-panel" hidden>
+    <label for="finnhub-key">Klucz Finnhub (akcje)</label>
+    <div class="key-row">
+      <input
+        id="finnhub-key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="wklej klucz z finnhub.io"
+      />
+      <button type="button" id="save-key-btn" class="btn">Zapisz</button>
+      <button type="button" id="clear-key-btn" class="btn btn-ghost">Wyczyść</button>
+    </div>
+    <p class="hint">Zapisywany tylko w localStorage tej przeglądarki. Free signup: finnhub.io</p>
+  </section>
+
+  <main id="tiles" class="tiles" aria-live="polite"></main>
+
+  <footer class="statusbar">
+    <span id="status-text">Ładowanie…</span>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
