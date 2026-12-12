@@ -22,6 +22,7 @@ const COINGECKO_SEARCH_URL = "https://api.coingecko.com/api/v3/search";
 const FINNHUB_URL = "https://finnhub.io/api/v1/quote";
 
 let tiles = loadTiles();
+let addOpen = false;
 const state = {};
 
 const els = {
@@ -33,14 +34,6 @@ const els = {
   keyInput: document.getElementById("finnhub-key"),
   saveKeyBtn: document.getElementById("save-key-btn"),
   clearKeyBtn: document.getElementById("clear-key-btn"),
-  assetsToggleBtn: document.getElementById("assets-toggle-btn"),
-  assetsPanel: document.getElementById("assets-panel"),
-  assetKind: document.getElementById("asset-kind"),
-  assetInput: document.getElementById("asset-input"),
-  addAssetBtn: document.getElementById("add-asset-btn"),
-  resetAssetsBtn: document.getElementById("reset-assets-btn"),
-  assetsHint: document.getElementById("assets-hint"),
-  assetsFeedback: document.getElementById("assets-feedback"),
 };
 
 function cloneDefaults() {
@@ -59,7 +52,7 @@ function loadTiles() {
     const raw = localStorage.getItem(TILES_STORAGE);
     if (!raw) return cloneDefaults();
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) return cloneDefaults();
+    if (!Array.isArray(parsed)) return cloneDefaults();
     const cleaned = parsed.filter(isValidTile);
     return cleaned.length ? cleaned : cloneDefaults();
   } catch {
@@ -73,12 +66,7 @@ function saveTiles() {
 
 function ensureState(id) {
   if (!state[id]) {
-    state[id] = {
-      price: null,
-      changePct: null,
-      updatedAt: null,
-      error: false,
-    };
+    state[id] = { price: null, changePct: null, updatedAt: null, error: false };
   }
 }
 
@@ -95,11 +83,8 @@ function getFinnhubKey() {
 
 function setFinnhubKey(value) {
   const trimmed = value.trim();
-  if (trimmed) {
-    localStorage.setItem(FINNHUB_KEY_STORAGE, trimmed);
-  } else {
-    localStorage.removeItem(FINNHUB_KEY_STORAGE);
-  }
+  if (trimmed) localStorage.setItem(FINNHUB_KEY_STORAGE, trimmed);
+  else localStorage.removeItem(FINNHUB_KEY_STORAGE);
   syncKeyUi();
 }
 
@@ -111,25 +96,6 @@ function syncKeyUi() {
     els.keyPanel.hidden = false;
     els.keyToggleBtn.setAttribute("aria-expanded", "true");
   }
-}
-
-function syncAssetHint() {
-  els.assetsHint.textContent =
-    els.assetKind.value === "crypto"
-      ? "Krypto: symbol lub nazwa CoinGecko (ETH, bitcoin, worldcoin)."
-      : "Akcje: ticker Finnhub (NVDA, AAPL). Wymaga klucza Finnhub.";
-  els.assetInput.placeholder = els.assetKind.value === "crypto" ? "np. ETH" : "np. AAPL";
-}
-
-function setAssetsFeedback(message, isWarn = false) {
-  if (!message) {
-    els.assetsFeedback.hidden = true;
-    els.assetsFeedback.textContent = "";
-    return;
-  }
-  els.assetsFeedback.hidden = false;
-  els.assetsFeedback.textContent = message;
-  els.assetsFeedback.classList.toggle("warn", isWarn);
 }
 
 function formatPrice(value) {
@@ -176,12 +142,8 @@ function escapeHtml(value) {
 
 function renderTiles() {
   syncStateKeys();
-  if (tiles.length === 0) {
-    els.tiles.innerHTML = `<p class="empty">Brak assetów. Dodaj je w panelu „Assety”.</p>`;
-    return;
-  }
 
-  els.tiles.innerHTML = tiles
+  const tileHtml = tiles
     .map((tile) => {
       const data = state[tile.id];
       const errorClass = data.error ? " error" : "";
@@ -199,10 +161,37 @@ function renderTiles() {
           </div>
           <div class="tile-time">${formatTime(data.updatedAt)}</div>
         </div>
-      </article>
-    `;
+      </article>`;
     })
     .join("");
+
+  const addHtml = addOpen
+    ? `
+    <article class="tile tile-add tile-add-form">
+      <div class="add-kind">
+        <button type="button" class="chip" data-kind="stock">Akcje</button>
+        <button type="button" class="chip" data-kind="crypto">Krypto</button>
+      </div>
+      <input id="add-input" class="add-input" type="text" autocomplete="off" spellcheck="false" placeholder="Ticker / nazwa" />
+      <div class="add-actions">
+        <button type="button" id="add-confirm" class="btn">Dodaj</button>
+        <button type="button" id="add-cancel" class="btn btn-ghost">Anuluj</button>
+      </div>
+      <p id="add-error" class="add-error" hidden></p>
+    </article>`
+    : `
+    <button type="button" class="tile tile-add" id="add-tile" aria-label="Dodaj asset">
+      <span class="add-plus">+</span>
+    </button>`;
+
+  els.tiles.innerHTML = tileHtml + addHtml;
+
+  if (addOpen) {
+    const input = document.getElementById("add-input");
+    const stockChip = els.tiles.querySelector('[data-kind="stock"]');
+    stockChip?.classList.add("active");
+    input?.focus();
+  }
 }
 
 function setStatus(message, isWarn = false) {
@@ -222,16 +211,31 @@ function hasDuplicate(tile) {
   });
 }
 
+function selectedKind() {
+  return els.tiles.querySelector(".chip.active")?.getAttribute("data-kind") || "stock";
+}
+
+function setAddError(message) {
+  const el = document.getElementById("add-error");
+  if (!el) return;
+  if (!message) {
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  el.hidden = false;
+  el.textContent = message;
+}
+
 async function resolveCrypto(query) {
   const q = query.trim();
-  if (!q) throw new Error("Podaj symbol lub nazwę krypto");
+  if (!q) throw new Error("Podaj symbol lub nazwę");
 
-  const url = `${COINGECKO_SEARCH_URL}?query=${encodeURIComponent(q)}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`CoinGecko search ${res.status}`);
+  const res = await fetch(`${COINGECKO_SEARCH_URL}?query=${encodeURIComponent(q)}`);
+  if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
   const json = await res.json();
   const coins = Array.isArray(json.coins) ? json.coins : [];
-  if (!coins.length) throw new Error("Nie znaleziono krypto");
+  if (!coins.length) throw new Error("Nie znaleziono");
 
   const needle = q.toLowerCase();
   const match =
@@ -243,10 +247,10 @@ async function resolveCrypto(query) {
   const priceRes = await fetch(
     `${COINGECKO_URL}?ids=${encodeURIComponent(match.id)}&vs_currencies=usd&include_24hr_change=true`
   );
-  if (!priceRes.ok) throw new Error(`CoinGecko price ${priceRes.status}`);
+  if (!priceRes.ok) throw new Error(`CoinGecko ${priceRes.status}`);
   const priceJson = await priceRes.json();
   if (!priceJson[match.id] || typeof priceJson[match.id].usd !== "number") {
-    throw new Error("Brak ceny USD dla tego krypto");
+    throw new Error("Brak ceny USD");
   }
 
   return {
@@ -259,78 +263,66 @@ async function resolveCrypto(query) {
 
 async function resolveStock(symbolRaw) {
   const symbol = symbolRaw.trim().toUpperCase();
-  if (!symbol) throw new Error("Podaj ticker akcji");
-
+  if (!symbol) throw new Error("Podaj ticker");
   const key = getFinnhubKey();
   if (!key) throw new Error("Najpierw zapisz klucz Finnhub");
 
-  const url = `${FINNHUB_URL}?symbol=${encodeURIComponent(symbol)}&token=${encodeURIComponent(key)}`;
-  const res = await fetch(url);
+  const res = await fetch(
+    `${FINNHUB_URL}?symbol=${encodeURIComponent(symbol)}&token=${encodeURIComponent(key)}`
+  );
   if (!res.ok) throw new Error(`Finnhub ${res.status}`);
   const json = await res.json();
-  if (typeof json.c !== "number" || json.c === 0) {
-    throw new Error("Nie znaleziono tickera / brak notowania");
-  }
+  if (typeof json.c !== "number" || json.c === 0) throw new Error("Nie znaleziono tickera");
 
-  return {
-    id: slugId("stock", symbol),
-    label: symbol,
-    kind: "stock",
-    symbol,
-  };
+  return { id: slugId("stock", symbol), label: symbol, kind: "stock", symbol };
 }
 
-async function addAsset() {
-  const kind = els.assetKind.value;
-  const query = els.assetInput.value.trim();
-  els.addAssetBtn.disabled = true;
-  setAssetsFeedback("Dodawanie…");
+async function confirmAdd() {
+  const input = document.getElementById("add-input");
+  const btn = document.getElementById("add-confirm");
+  if (!input || !btn) return;
+
+  btn.disabled = true;
+  setAddError("");
 
   try {
-    const tile = kind === "crypto" ? await resolveCrypto(query) : await resolveStock(query);
-    if (hasDuplicate(tile)) throw new Error("Ten asset już jest na liście");
+    const kind = selectedKind();
+    const tile = kind === "crypto" ? await resolveCrypto(input.value) : await resolveStock(input.value);
+    if (hasDuplicate(tile)) throw new Error("Już na liście");
     tiles.push(tile);
     saveTiles();
     ensureState(tile.id);
-    els.assetInput.value = "";
-    setAssetsFeedback(`Dodano ${tile.label}`);
+    addOpen = false;
     renderTiles();
     await refreshAll();
   } catch (err) {
     console.error(err);
-    setAssetsFeedback(err.message || "Nie udało się dodać", true);
+    setAddError(err.message || "Błąd");
   } finally {
-    els.addAssetBtn.disabled = false;
+    btn.disabled = false;
   }
 }
 
 function removeAsset(id) {
-  tiles = tiles.filter((tile) => tile.id !== id);
+  const tile = tiles.find((t) => t.id === id);
+  if (!tile) return;
+  if (!window.confirm(`Usunąć ${tile.label}?`)) return;
+  tiles = tiles.filter((t) => t.id !== id);
   saveTiles();
   delete state[id];
   renderTiles();
-  setAssetsFeedback("Usunięto asset");
   if (tiles.length) refreshAll();
   else setStatus("Brak assetów");
 }
 
-function resetAssets() {
-  tiles = cloneDefaults();
-  saveTiles();
-  for (const id of Object.keys(state)) delete state[id];
-  syncStateKeys();
-  setAssetsFeedback("Przywrócono listę domyślną");
-  renderTiles();
-  refreshAll();
-}
-
 async function fetchCryptoPrices() {
   const cryptoTiles = tiles.filter((tile) => tile.kind === "crypto");
-  if (cryptoTiles.length === 0) return;
+  if (!cryptoTiles.length) return;
 
   const ids = cryptoTiles.map((tile) => tile.coinId).join(",");
-  const url = `${COINGECKO_URL}?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true`;
-  const res = await fetch(url);
+  const res = await fetch(
+    `${COINGECKO_URL}?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true`
+  );
   if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
   const json = await res.json();
   const now = new Date();
@@ -357,8 +349,9 @@ async function fetchStockQuote(tile) {
     return { missingKey: true };
   }
 
-  const url = `${FINNHUB_URL}?symbol=${encodeURIComponent(tile.symbol)}&token=${encodeURIComponent(key)}`;
-  const res = await fetch(url);
+  const res = await fetch(
+    `${FINNHUB_URL}?symbol=${encodeURIComponent(tile.symbol)}&token=${encodeURIComponent(key)}`
+  );
   if (!res.ok) throw new Error(`Finnhub ${res.status}`);
   const json = await res.json();
 
@@ -393,9 +386,7 @@ async function refreshAll() {
     await fetchCryptoPrices();
   } catch (err) {
     console.error(err);
-    for (const tile of tiles.filter((t) => t.kind === "crypto")) {
-      state[tile.id].error = true;
-    }
+    for (const tile of tiles.filter((t) => t.kind === "crypto")) state[tile.id].error = true;
     errors.push("krypto");
   }
 
@@ -413,47 +404,22 @@ async function refreshAll() {
   renderTiles();
 
   const stamp = formatTime(new Date());
-  if (!tiles.length) {
-    setStatus("Brak assetów");
-  } else if (missingKey) {
-    setStatus(`Brak klucza Finnhub · ${stamp}`, true);
-  } else if (errors.length) {
-    setStatus(`Błąd: ${errors.join(", ")} · ostatnia próba ${stamp}`, true);
-  } else {
-    setStatus(`Zaktualizowano ${stamp}`);
-  }
+  if (!tiles.length) setStatus("Brak assetów");
+  else if (missingKey) setStatus(`Brak klucza Finnhub · ${stamp}`, true);
+  else if (errors.length) setStatus(`Błąd: ${errors.join(", ")} · ostatnia próba ${stamp}`, true);
+  else setStatus(`Zaktualizowano ${stamp}`);
 
   els.refreshBtn.disabled = false;
 }
 
-function togglePanel(panel, button, open) {
-  const next = open ?? panel.hidden;
-  panel.hidden = !next;
-  button.setAttribute("aria-expanded", String(next));
-  return next;
-}
-
 function bindUi() {
-  els.refreshBtn.addEventListener("click", () => {
-    refreshAll();
-  });
-
-  els.assetsToggleBtn.addEventListener("click", () => {
-    const opened = togglePanel(els.assetsPanel, els.assetsToggleBtn);
-    if (opened) {
-      els.keyPanel.hidden = true;
-      els.keyToggleBtn.setAttribute("aria-expanded", "false");
-      els.assetInput.focus();
-    }
-  });
+  els.refreshBtn.addEventListener("click", () => refreshAll());
 
   els.keyToggleBtn.addEventListener("click", () => {
-    const opened = togglePanel(els.keyPanel, els.keyToggleBtn);
-    if (opened) {
-      els.assetsPanel.hidden = true;
-      els.assetsToggleBtn.setAttribute("aria-expanded", "false");
-      els.keyInput.focus();
-    }
+    const next = els.keyPanel.hidden;
+    els.keyPanel.hidden = !next;
+    els.keyToggleBtn.setAttribute("aria-expanded", String(next));
+    if (next) els.keyInput.focus();
   });
 
   els.saveKeyBtn.addEventListener("click", () => {
@@ -473,33 +439,45 @@ function bindUi() {
     if (event.key === "Enter") els.saveKeyBtn.click();
   });
 
-  els.assetKind.addEventListener("change", () => {
-    syncAssetHint();
-    setAssetsFeedback("");
-  });
-
-  els.addAssetBtn.addEventListener("click", () => {
-    addAsset();
-  });
-
-  els.assetInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") addAsset();
-  });
-
-  els.resetAssetsBtn.addEventListener("click", () => {
-    resetAssets();
-  });
-
   els.tiles.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-remove]");
-    if (!btn) return;
-    removeAsset(btn.getAttribute("data-remove"));
+    const removeBtn = event.target.closest("[data-remove]");
+    if (removeBtn) {
+      removeAsset(removeBtn.getAttribute("data-remove"));
+      return;
+    }
+
+    if (event.target.closest("#add-tile")) {
+      addOpen = true;
+      renderTiles();
+      return;
+    }
+
+    const chip = event.target.closest(".chip");
+    if (chip) {
+      els.tiles.querySelectorAll(".chip").forEach((el) => el.classList.remove("active"));
+      chip.classList.add("active");
+      document.getElementById("add-input")?.focus();
+      return;
+    }
+
+    if (event.target.closest("#add-confirm")) {
+      confirmAdd();
+      return;
+    }
+
+    if (event.target.closest("#add-cancel")) {
+      addOpen = false;
+      renderTiles();
+    }
+  });
+
+  els.tiles.addEventListener("keydown", (event) => {
+    if (event.target.id === "add-input" && event.key === "Enter") confirmAdd();
   });
 }
 
 function init() {
   syncStateKeys();
-  syncAssetHint();
   renderTiles();
   syncKeyUi();
   bindUi();

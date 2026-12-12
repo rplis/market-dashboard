@@ -105,12 +105,6 @@ body {
   background: transparent;
 }
 
-.btn-small {
-  min-height: 36px;
-  padding: 0.45rem 0.8rem;
-  font-size: 0.9rem;
-}
-
 .panel {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -128,25 +122,14 @@ body {
   font-weight: 560;
 }
 
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.key-row,
-.add-row {
+.key-row {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.key-row input,
-.add-row input,
-.add-row select {
-  flex: 1 1 160px;
+.key-row input {
+  flex: 1 1 220px;
   min-height: 44px;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -154,40 +137,19 @@ body {
   color: var(--text);
   padding: 0.7rem 0.9rem;
   font: inherit;
+  font-family: var(--mono);
   font-size: 0.95rem;
 }
 
-.key-row input,
-.add-row input {
-  font-family: var(--mono);
-}
-
-.add-row select {
-  flex: 0 1 140px;
-}
-
-.key-row input:focus,
-.add-row input:focus,
-.add-row select:focus {
+.key-row input:focus {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 1px;
 }
 
-.hint,
-.feedback {
+.hint {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
-}
-
-.feedback.warn {
-  color: var(--danger);
-}
-
-.empty {
-  margin: 0;
-  color: var(--muted);
-  font-size: 1.05rem;
 }
 
 .tiles {
@@ -314,6 +276,98 @@ body {
 
 .tile.error .tile-price {
   color: var(--muted);
+}
+
+.tile-add {
+  appearance: none;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  align-items: center;
+  justify-items: center;
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.tile-add:hover,
+.tile-add:focus-visible {
+  border-color: #35506e;
+  background: rgba(255, 255, 255, 0.03);
+  outline: none;
+}
+
+.add-plus {
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.tile-add-form {
+  grid-template-rows: auto auto auto auto;
+  align-content: center;
+  cursor: default;
+  justify-items: stretch;
+}
+
+.tile-add-form:hover,
+.tile-add-form:focus-visible {
+  background: transparent;
+}
+
+.add-kind {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip.active {
+  color: var(--text);
+  border-color: #35506e;
+  background: rgba(91, 159, 212, 0.12);
+}
+
+.add-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+}
+
+.add-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.add-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.add-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
 }
 
 .statusbar {

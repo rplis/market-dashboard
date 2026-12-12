@@ -46,5 +46,6 @@ Klucz Finnhub: [finnhub.io](https://finnhub.io) (free signup). Nie commituj kluc
 
 ## Dodawanie / usuwanie tickerów
 
-Na stronie: przycisk **Assety** → dodaj akcje (ticker) lub krypto (symbol/nazwa CoinGecko).  
-Na kafelku **×** usuwa asset. Lista jest w `localStorage`. **Przywróć domyślne** resetuje watchlistę.
+- **×** na kafelku → potwierdzenie → usuń  
+- pusty kafelek **+** → dodaj akcje/krypto  
+Lista jest w `localStorage`.

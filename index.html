@@ -21,38 +21,11 @@
     </div>
     <div class="actions">
       <button type="button" id="refresh-btn" class="btn" aria-label="Odśwież teraz">Odśwież</button>
-      <button type="button" id="assets-toggle-btn" class="btn" aria-expanded="false" aria-controls="assets-panel">
-        Assety
-      </button>
       <button type="button" id="key-toggle-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="key-panel">
         Finnhub
       </button>
     </div>
   </header>
-
-  <section id="assets-panel" class="panel" hidden>
-    <div class="panel-head">
-      <strong>Dodaj asset</strong>
-      <button type="button" id="reset-assets-btn" class="btn btn-ghost btn-small">Przywróć domyślne</button>
-    </div>
-    <div class="add-row">
-      <select id="asset-kind" aria-label="Typ assetu">
-        <option value="stock">Akcje</option>
-        <option value="crypto">Krypto</option>
-      </select>
-      <input
-        id="asset-input"
-        type="text"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="np. AAPL"
-        aria-label="Symbol lub nazwa"
-      />
-      <button type="button" id="add-asset-btn" class="btn">Dodaj</button>
-    </div>
-    <p id="assets-hint" class="hint">Akcje: ticker Finnhub (NVDA). Krypto: symbol lub nazwa CoinGecko (ETH, bitcoin).</p>
-    <p id="assets-feedback" class="feedback" hidden></p>
-  </section>
 
   <section id="key-panel" class="panel" hidden>
     <label for="finnhub-key">Klucz Finnhub (akcje)</label>
