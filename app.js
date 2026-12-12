@@ -1,8 +1,17 @@
 const TILES = [
   { id: "btc", label: "BTC", kind: "crypto", coinId: "bitcoin" },
   { id: "wld", label: "WLD", kind: "crypto", coinId: "worldcoin-wld" },
-  { id: "nvda", label: "NVDA", kind: "stock", symbol: "NVDA" },
   { id: "ant", label: "ANT", kind: "stock", symbol: "ANT" },
+  { id: "bac", label: "BAC", kind: "stock", symbol: "BAC" },
+  { id: "burl", label: "BURL", kind: "stock", symbol: "BURL" },
+  { id: "cw", label: "CW", kind: "stock", symbol: "CW" },
+  { id: "mrvl", label: "MRVL", kind: "stock", symbol: "MRVL" },
+  { id: "mu", label: "MU", kind: "stock", symbol: "MU" },
+  { id: "nssc", label: "NSSC", kind: "stock", symbol: "NSSC" },
+  { id: "lasr", label: "LASR", kind: "stock", symbol: "LASR" },
+  { id: "nvda", label: "NVDA", kind: "stock", symbol: "NVDA" },
+  { id: "orcl", label: "ORCL", kind: "stock", symbol: "ORCL" },
+  { id: "umc", label: "UMC", kind: "stock", symbol: "UMC" },
 ];
 
 const REFRESH_MS = 60_000;

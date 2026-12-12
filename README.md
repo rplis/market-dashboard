@@ -1,6 +1,6 @@
 # Market Dashboard
 
-Jedna strona w Safari na iPadzie: duże kafelki cen **BTC**, **WLD**, **NVDA**, **ANT**, auto-odświeżanie co minutę, ikona na ekranie początkowym.
+Jedna strona w Safari na iPadzie: duże kafelki cen (krypto + akcje z watchlisty), auto-odświeżanie co minutę, ikona na ekranie początkowym.
 
 Statyczny frontend (bez builda). Hosting: **GitHub Pages** z root brancha `main`.
 
@@ -34,23 +34,16 @@ Potem: http://localhost:8080
 | Ticker | Źródło | Klucz |
 |--------|--------|-------|
 | BTC, WLD | CoinGecko `simple/price` | nie |
-| NVDA, ANT | Finnhub quote | free key w `localStorage` |
+| ANT, BAC, BURL, CW, MRVL, MU, NSSC, LASR, NVDA, ORCL, UMC | Finnhub quote | free key w `localStorage` |
 
 Waluta: **USD**. Odświeżanie: start + co 60 s. Przy błędzie kafelek pokazuje „—” i ostatni znany czas.
+
+Δ%: krypto = **24h**, akcje = **dzień** (vs poprzednie zamknięcie).
+
+Galaxy Physical Bitcoin (XXBT.DE) nie jest dostępne na free Finnhub (EU) — zamiast tego jest spot **BTC**.
 
 Klucz Finnhub: [finnhub.io](https://finnhub.io) (free signup). Nie commituj klucza do repo.
 
 ## Dodawanie tickerów
 
-W `app.js`:
-
-```js
-const TILES = [
-  { id: "btc", label: "BTC", kind: "crypto", coinId: "bitcoin" },
-  { id: "wld", label: "WLD", kind: "crypto", coinId: "worldcoin-wld" },
-  { id: "nvda", label: "NVDA", kind: "stock", symbol: "NVDA" },
-  { id: "ant", label: "ANT", kind: "stock", symbol: "ANT" },
-];
-```
-
-Nowe tickery = dopisanie wpisu (`kind: "crypto"` + `coinId` albo `kind: "stock"` + `symbol`).
+W `app.js` dopisz wpis do `TILES` (`kind: "crypto"` + `coinId` albo `kind: "stock"` + `symbol`).
