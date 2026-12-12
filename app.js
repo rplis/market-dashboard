@@ -48,19 +48,31 @@ function isValidTile(tile) {
 }
 
 function loadTiles() {
+  let loaded;
   try {
     const raw = localStorage.getItem(TILES_STORAGE);
-    if (!raw) return cloneDefaults();
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return cloneDefaults();
-    const cleaned = parsed.filter(isValidTile);
-    return cleaned.length ? cleaned : cloneDefaults();
+    if (!raw) loaded = cloneDefaults();
+    else {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) loaded = cloneDefaults();
+      else {
+        const cleaned = parsed.filter(isValidTile);
+        loaded = cleaned.length ? cleaned : cloneDefaults();
+      }
+    }
   } catch {
-    return cloneDefaults();
+    loaded = cloneDefaults();
   }
+  loaded.sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
+  return loaded;
+}
+
+function sortTiles() {
+  tiles.sort((a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }));
 }
 
 function saveTiles() {
+  sortTiles();
   localStorage.setItem(TILES_STORAGE, JSON.stringify(tiles));
 }
 
