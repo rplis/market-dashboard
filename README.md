@@ -44,6 +44,7 @@ Galaxy Physical Bitcoin (XXBT.DE) nie jest dostępne na free Finnhub (EU) — za
 
 Klucz Finnhub: [finnhub.io](https://finnhub.io) (free signup). Nie commituj klucza do repo.
 
-## Dodawanie tickerów
+## Dodawanie / usuwanie tickerów
 
-W `app.js` dopisz wpis do `TILES` (`kind: "crypto"` + `coinId` albo `kind: "stock"` + `symbol`).
+Na stronie: przycisk **Assety** → dodaj akcje (ticker) lub krypto (symbol/nazwa CoinGecko).  
+Na kafelku **×** usuwa asset. Lista jest w `localStorage`. **Przywróć domyślne** resetuje watchlistę.

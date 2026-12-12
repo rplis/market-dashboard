@@ -105,7 +105,13 @@ body {
   background: transparent;
 }
 
-.key-panel {
+.btn-small {
+  min-height: 36px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.panel {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -114,22 +120,33 @@ body {
   gap: 10px;
 }
 
-.key-panel[hidden] {
+.panel[hidden] {
   display: none;
 }
 
-.key-panel label {
+.panel label {
   font-weight: 560;
 }
 
-.key-row {
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.key-row,
+.add-row {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.key-row input {
-  flex: 1 1 220px;
+.key-row input,
+.add-row input,
+.add-row select {
+  flex: 1 1 160px;
   min-height: 44px;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -137,19 +154,40 @@ body {
   color: var(--text);
   padding: 0.7rem 0.9rem;
   font: inherit;
-  font-family: var(--mono);
   font-size: 0.95rem;
 }
 
-.key-row input:focus {
+.key-row input,
+.add-row input {
+  font-family: var(--mono);
+}
+
+.add-row select {
+  flex: 0 1 140px;
+}
+
+.key-row input:focus,
+.add-row input:focus,
+.add-row select:focus {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 1px;
 }
 
-.hint {
+.hint,
+.feedback {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.feedback.warn {
+  color: var(--danger);
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
 }
 
 .tiles {
@@ -174,6 +212,7 @@ body {
 }
 
 .tile {
+  position: relative;
   background: linear-gradient(180deg, #182131 0%, var(--bg-tile) 100%);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) + 4px);
@@ -185,12 +224,42 @@ body {
   gap: 0.45rem;
 }
 
+.tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .tile-label {
   font-size: clamp(0.95rem, 1.5vw, 1.15rem);
   font-weight: 650;
   letter-spacing: 0.04em;
   color: var(--muted);
   text-transform: uppercase;
+}
+
+.tile-remove {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  width: 36px;
+  height: 36px;
+  margin: -6px -6px 0 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tile-remove:hover,
+.tile-remove:focus-visible {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  outline: none;
 }
 
 .tile-price {
