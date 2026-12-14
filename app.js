@@ -155,12 +155,14 @@ function meanChangePct() {
 }
 
 function renderMeanChange() {
+  const wrap = document.getElementById("mean-change");
   const el = document.getElementById("mean-change-value");
-  if (!el) return;
+  if (!wrap || !el) return;
   const mean = meanChangePct();
+  const tone = changeClass(mean);
   el.textContent = formatChange(mean);
-  el.classList.remove("up", "down", "flat");
-  el.classList.add(changeClass(mean));
+  wrap.classList.remove("up", "down", "flat");
+  wrap.classList.add(tone);
 }
 
 function escapeHtml(value) {
