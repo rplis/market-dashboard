@@ -366,7 +366,8 @@ async function resolveStock(symbolRaw) {
   const json = await res.json();
   if (typeof json.c !== "number" || json.c === 0) throw new Error("Nie znaleziono tickera");
 
-  return { id: slugId("stock", symbol), label: symbol, kind: "stock", symbol };
+  const exchange = await resolveGoogleExchange(symbol);
+  return { id: slugId("stock", symbol), label: symbol, kind: "stock", symbol, exchange };
 }
 
 async function confirmAdd() {
