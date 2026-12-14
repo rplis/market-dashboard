@@ -56,6 +56,13 @@ body {
   flex-wrap: wrap;
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .brand h1 {
   margin: 0;
   font-size: clamp(1.75rem, 3vw, 2.4rem);
@@ -70,48 +77,39 @@ body {
 }
 
 .mean-change {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.15rem;
-  margin-left: auto;
-  min-width: 8.5rem;
-  padding: 0.65rem 1rem;
-  border-radius: 16px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, #182131 0%, var(--bg-tile) 100%);
-  box-shadow: var(--shadow);
-  text-align: right;
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1;
 }
 
 .mean-change.up {
-  border-color: color-mix(in srgb, var(--up) 35%, var(--border));
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--up) 16%, transparent), transparent 55%),
-    linear-gradient(180deg, #182131 0%, var(--bg-tile) 100%);
+  border-color: color-mix(in srgb, var(--up) 40%, var(--border));
+  background: color-mix(in srgb, var(--up) 12%, transparent);
 }
 
 .mean-change.down {
-  border-color: color-mix(in srgb, var(--down) 35%, var(--border));
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--down) 16%, transparent), transparent 55%),
-    linear-gradient(180deg, #182131 0%, var(--bg-tile) 100%);
+  border-color: color-mix(in srgb, var(--down) 40%, var(--border));
+  background: color-mix(in srgb, var(--down) 12%, transparent);
 }
 
 .mean-label {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .mean-value {
-  font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+  font-size: 0.95rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--muted);
 }
 
