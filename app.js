@@ -20,6 +20,20 @@ const TILES_STORAGE = "market-dashboard:tiles";
 const COINGECKO_URL = "https://api.coingecko.com/api/v3/simple/price";
 const COINGECKO_SEARCH_URL = "https://api.coingecko.com/api/v3/search";
 const FINNHUB_URL = "https://finnhub.io/api/v1/quote";
+const FINNHUB_PROFILE_URL = "https://finnhub.io/api/v1/stock/profile2";
+const GOOGLE_EXCHANGE_HINTS = {
+  ANT: "NASDAQ",
+  BAC: "NYSE",
+  BURL: "NYSE",
+  CW: "NYSE",
+  LASR: "NASDAQ",
+  MRVL: "NASDAQ",
+  MU: "NASDAQ",
+  NSSC: "NASDAQ",
+  NVDA: "NASDAQ",
+  ORCL: "NYSE",
+  UMC: "NYSE",
+};
 
 let tiles = loadTiles();
 let addOpen = false;
@@ -181,7 +195,7 @@ function renderTiles() {
       const data = state[tile.id];
       const errorClass = data.error ? " error" : "";
       return `
-      <article class="tile${errorClass}" data-id="${escapeHtml(tile.id)}">
+      <article class="tile tile-link${errorClass}" data-id="${escapeHtml(tile.id)}" data-open="${escapeHtml(tile.id)}" role="link" tabindex="0" aria-label="Wykres ${escapeHtml(tile.label)} w Google Finance">
         <div class="tile-top">
           <div class="tile-label">${escapeHtml(tile.label)}</div>
           <button type="button" class="tile-remove" data-remove="${escapeHtml(tile.id)}" aria-label="Usuń ${escapeHtml(tile.label)}">×</button>
@@ -235,6 +249,50 @@ function setStatus(message, isWarn = false) {
 
 function slugId(prefix, value) {
   return `${prefix}-${value}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+}
+
+function mapGoogleExchange(raw) {
+  const value = (raw || "").toUpperCase();
+  if (value.includes("NASDAQ")) return "NASDAQ";
+  if (value.includes("NEW YORK") || value.includes("NYSE")) return "NYSE";
+  if (value.includes("AMERICAN") || value.includes("AMEX")) return "NYSEAMERICAN";
+  if (value.includes("OTC")) return "OTCMKTS";
+  return null;
+}
+
+async function resolveGoogleExchange(symbol) {
+  if (GOOGLE_EXCHANGE_HINTS[symbol]) return GOOGLE_EXCHANGE_HINTS[symbol];
+  const key = getFinnhubKey();
+  if (!key) return "NASDAQ";
+  try {
+    const res = await fetch(
+      `${FINNHUB_PROFILE_URL}?symbol=${encodeURIComponent(symbol)}&token=${encodeURIComponent(key)}`
+    );
+    if (!res.ok) return "NASDAQ";
+    const json = await res.json();
+    return mapGoogleExchange(json.exchange) || "NASDAQ";
+  } catch {
+    return "NASDAQ";
+  }
+}
+
+async function googleFinanceUrl(tile) {
+  if (tile.kind === "crypto") {
+    return `https://www.google.com/finance/quote/${encodeURIComponent(tile.label)}-USD?window=1D`;
+  }
+  const exchange = tile.exchange || (await resolveGoogleExchange(tile.symbol));
+  if (tile.exchange !== exchange) {
+    tile.exchange = exchange;
+    saveTiles();
+  }
+  return `https://www.google.com/finance/quote/${encodeURIComponent(tile.symbol)}:${encodeURIComponent(exchange)}?window=1D`;
+}
+
+async function openTileChart(id) {
+  const tile = tiles.find((item) => item.id === id);
+  if (!tile) return;
+  const url = await googleFinanceUrl(tile);
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function hasDuplicate(tile) {
@@ -481,6 +539,7 @@ function bindUi() {
   els.tiles.addEventListener("click", (event) => {
     const removeBtn = event.target.closest("[data-remove]");
     if (removeBtn) {
+      event.stopPropagation();
       removeAsset(removeBtn.getAttribute("data-remove"));
       return;
     }
@@ -507,11 +566,26 @@ function bindUi() {
     if (event.target.closest("#add-cancel")) {
       addOpen = false;
       renderTiles();
+      return;
+    }
+
+    if (event.target.closest(".tile-add-form")) return;
+
+    const openTile = event.target.closest("[data-open]");
+    if (openTile) {
+      openTileChart(openTile.getAttribute("data-open"));
     }
   });
 
   els.tiles.addEventListener("keydown", (event) => {
-    if (event.target.id === "add-input" && event.key === "Enter") confirmAdd();
+    if (event.target.id === "add-input" && event.key === "Enter") {
+      confirmAdd();
+      return;
+    }
+    if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-open]")) {
+      event.preventDefault();
+      openTileChart(event.target.getAttribute("data-open"));
+    }
   });
 }
 

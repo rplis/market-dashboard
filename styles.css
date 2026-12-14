@@ -238,6 +238,16 @@ body {
   gap: 0.45rem;
 }
 
+.tile-link {
+  cursor: pointer;
+}
+
+.tile-link:hover,
+.tile-link:focus-visible {
+  border-color: #35506e;
+  outline: none;
+}
+
 .tile-top {
   display: flex;
   align-items: flex-start;
