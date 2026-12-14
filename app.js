@@ -28,7 +28,6 @@ const state = {};
 const els = {
   tiles: document.getElementById("tiles"),
   status: document.getElementById("status-text"),
-  meanValue: document.getElementById("mean-change-value"),
   refreshBtn: document.getElementById("refresh-btn"),
   keyToggleBtn: document.getElementById("key-toggle-btn"),
   keyPanel: document.getElementById("key-panel"),
@@ -146,18 +145,22 @@ function changeNote(tile) {
 }
 
 function meanChangePct() {
-  const values = tiles
-    .map((tile) => state[tile.id]?.changePct)
-    .filter((value) => typeof value === "number" && !Number.isNaN(value));
+  const values = [];
+  for (const tile of tiles) {
+    const value = state[tile.id]?.changePct;
+    if (typeof value === "number" && Number.isFinite(value)) values.push(value);
+  }
   if (!values.length) return null;
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
 function renderMeanChange() {
+  const el = document.getElementById("mean-change-value");
+  if (!el) return;
   const mean = meanChangePct();
-  els.meanValue.textContent = formatChange(mean);
-  els.meanValue.classList.remove("up", "down", "flat");
-  els.meanValue.classList.add(changeClass(mean));
+  el.textContent = formatChange(mean);
+  el.classList.remove("up", "down", "flat");
+  el.classList.add(changeClass(mean));
 }
 
 function escapeHtml(value) {
@@ -392,7 +395,11 @@ async function fetchStockQuote(tile) {
   const price = json.c;
   const prevClose = typeof json.pc === "number" ? json.pc : null;
   const changePct =
-    prevClose && prevClose !== 0 ? ((price - prevClose) / prevClose) * 100 : null;
+    typeof json.dp === "number"
+      ? json.dp
+      : prevClose && prevClose !== 0
+        ? ((price - prevClose) / prevClose) * 100
+        : null;
 
   state[tile.id] = {
     price,
@@ -431,6 +438,7 @@ async function refreshAll() {
   }
 
   renderTiles();
+  renderMeanChange();
 
   const stamp = formatTime(new Date());
   if (!tiles.length) setStatus("Brak assetów");
