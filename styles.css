@@ -69,6 +69,40 @@ body {
   font-size: 0.95rem;
 }
 
+.mean-change {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.mean-label,
+.mean-note {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 560;
+}
+
+.mean-value {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.mean-value.up {
+  color: var(--up);
+}
+
+.mean-value.down {
+  color: var(--down);
+}
+
+.mean-value.flat {
+  color: var(--muted);
+}
+
 .actions {
   display: flex;
   gap: 10px;

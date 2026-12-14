@@ -28,6 +28,7 @@ const state = {};
 const els = {
   tiles: document.getElementById("tiles"),
   status: document.getElementById("status-text"),
+  meanValue: document.getElementById("mean-change-value"),
   refreshBtn: document.getElementById("refresh-btn"),
   keyToggleBtn: document.getElementById("key-toggle-btn"),
   keyPanel: document.getElementById("key-panel"),
@@ -144,6 +145,21 @@ function changeNote(tile) {
   return tile.kind === "crypto" ? "24h" : "dzień";
 }
 
+function meanChangePct() {
+  const values = tiles
+    .map((tile) => state[tile.id]?.changePct)
+    .filter((value) => typeof value === "number" && !Number.isNaN(value));
+  if (!values.length) return null;
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function renderMeanChange() {
+  const mean = meanChangePct();
+  els.meanValue.textContent = formatChange(mean);
+  els.meanValue.classList.remove("up", "down", "flat");
+  els.meanValue.classList.add(changeClass(mean));
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -197,6 +213,7 @@ function renderTiles() {
     </button>`;
 
   els.tiles.innerHTML = tileHtml + addHtml;
+  renderMeanChange();
 
   if (addOpen) {
     const input = document.getElementById("add-input");
